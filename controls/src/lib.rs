@@ -62,6 +62,12 @@ pub struct Controls {
     glide: bool,
 }
 
+impl Default for Controls {
+    fn default() -> Controls {
+        Controls::new()
+    }
+}
+
 impl Controls {
     pub fn new() -> Controls {
         Controls {

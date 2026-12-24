@@ -1,0 +1,27 @@
+# Demo apps
+
+Apps that show what [ViewWire](https://github.com/wireos-dev/viewwire) can
+do. Each runs as a process of its own: the
+[WireOS](https://github.com/wireos-dev/wireos) launcher starts it and
+shows it on the user's display.
+
+| App | What it shows |
+|---|---|
+| [`cards`](cards) | Cards that turn in 3D under a light, with perspective, shadows, and animation on the display |
+| [`controls`](controls) | Sliders, toggles, and buttons that respond on the display without a round trip |
+| [`list`](list) | A scrolling list with momentum and rubber banding, whose rows slide when one is added or removed |
+
+## Build and test
+
+```sh
+cargo build
+./scripts/check.sh
+```
+
+An app is not run by hand: it speaks the ViewWire protocol on its standard
+input, which its host passes to it as a Unix domain socket. To see the
+apps, run WireOS or open the [demo](https://demo.wireos.dev).
+
+## License
+
+[MIT](LICENSE)

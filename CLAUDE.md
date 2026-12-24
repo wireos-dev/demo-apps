@@ -1,0 +1,36 @@
+# Demo apps
+
+Apps that show what ViewWire can do: 3D cards, controls, and a list. Apps
+that come with [WireOS](https://github.com/wireos-dev/wireos) as part of
+the system belong in
+[builtin-apps](https://github.com/wireos-dev/builtin-apps) instead.
+
+## Structure
+
+- A Cargo workspace with one crate per app. A repository may hold several
+  apps; only a large app needs a repository of its own.
+- An app is a library with the app itself and its tests, and a `main.rs`
+  that only calls `viewwire_sdk::serve::serve_on_stdin`. The WireOS
+  launcher starts the program with a Unix domain socket as its standard
+  input; see
+  [Processes and sandboxes](https://github.com/wireos-dev/wireos/blob/main/docs/multiprocess-sandbox.md).
+- ViewWire is a git dependency at a revision pinned in the workspace's
+  `Cargo.toml`.
+- The launcher's registry of apps, in the `wireos` repository, names this
+  repository and a revision. After a change here, update that entry.
+- The files' history before this repository existed was taken from the
+  `viewwire` repository, where the apps were part of its demo server.
+
+## Rules
+
+- All documentation, code comments, commit messages, identifiers, and log
+  and error messages are in English.
+- Use ViewWire's
+  [terms](https://github.com/wireos-dev/viewwire/blob/main/docs/philosophy.md#terms):
+  **app**, **display**, **server**, **scene graph**, **screen**.
+- Write apps with widgets and views, not with layers.
+- New code needs tests. Apps are tested against a real
+  `viewwire_display::Scene`.
+- `./scripts/check.sh` must pass before committing. The main CI is in the
+  `wireos` repository, which builds and tests every app.
+- Keep commits small and self-contained: most 100 to 300 lines.
