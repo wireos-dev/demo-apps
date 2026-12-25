@@ -3,4 +3,7 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-rm -rf target
+. scripts/typescript.sh
+for app in $typescript_apps; do
+    rm -rf "$app/node_modules"
+done

@@ -11,9 +11,11 @@ if [ $# -ne 1 ]; then
     exit 2
 fi
 
-# The only line of the workspace's Cargo.toml that starts with `version`
-# is the one every crate inherits.
-sed "s/^version = \".*\"\$/version = \"$1\"/" Cargo.toml > Cargo.toml.new
-mv Cargo.toml.new Cargo.toml
-# Brings the crates' entries in Cargo.lock up to date, and nothing else.
-cargo update --workspace --offline --quiet
+. scripts/typescript.sh
+# The only line of an app's package.json that starts with "version" is
+# its own.
+for app in $typescript_apps; do
+    sed "s/^  \"version\": \".*\",\$/  \"version\": \"$1\",/" "$app/package.json" \
+        > "$app/package.json.new"
+    mv "$app/package.json.new" "$app/package.json"
+done
