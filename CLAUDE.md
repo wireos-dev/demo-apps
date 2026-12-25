@@ -17,7 +17,9 @@ the system belong in
 - ViewWire is a git dependency at a revision pinned in the workspace's
   `Cargo.toml`.
 - The launcher's registry of apps, in the `wireos` repository, names this
-  repository and a revision. After a change here, update that entry.
+  repository and a revision. After a change here, or to use a newer
+  ViewWire, run `scripts/bump.sh` in `wireos`: it updates both pins,
+  checks, and commits, and names what to push.
 - The files' history before this repository existed was taken from the
   `viewwire` repository, where the apps were part of its demo server.
 
