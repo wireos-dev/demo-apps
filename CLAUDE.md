@@ -18,10 +18,15 @@ the system belong in
   `Cargo.lock` records the commit this repository is checked with;
   `cargo update viewwire-sdk viewwire-display` moves it to the newest.
 - This repository does not decide which ViewWire its apps run with. The
-  `wireos` repository builds the system from the revisions in its
-  `world.lock`: one commit of this repository and one of ViewWire, which
-  every app is compiled with. After pushing a change here, run
-  `scripts/bump.sh` in `wireos`.
+  `wireos` repository builds the system from the commits its `world.lock`
+  names: one of this repository and one of ViewWire, which every app is
+  compiled with.
+- The place to work on this repository is the checkout that `wireos`
+  keeps of it, under `world/apps/` there. `scripts/make-world.sh --local`
+  in `wireos` builds it as it is, with the ViewWire in `world/viewwire`,
+  and `scripts/check-apps.sh` runs this repository's checks with that
+  ViewWire. After pushing a change here, run `scripts/bump-world.sh` in
+  `wireos`. Inside `wireos`, Cargo's output is in `out/target` there.
 - The files' history before this repository existed was taken from the
   `viewwire` repository, where the apps were part of its demo server.
 
