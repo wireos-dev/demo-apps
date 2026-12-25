@@ -12,19 +12,41 @@
 // others where they are.
 
 import {
+  type App,
+  Button,
+  type ButtonStyle,
   type Color,
+  Column,
   type Commands,
+  type Font,
+  Insets,
+  Keyed,
+  Label,
+  Row,
   ScrollId,
+  ScrollView,
+  Sizing,
+  Stack,
+  type Style,
   type Transition,
+  type View,
   easing,
+  element,
+  hex,
   rgba,
   unreachable,
 } from "viewwire";
 
 /** How many rows the list starts with. */
 export const ROWS = 60;
+const PANEL_WIDTH = 360;
 export const ROW_HEIGHT = 56;
 export const GAP = 8;
+const PADDING = 16;
+const CORNER_RADIUS = 24;
+const TEXT_COLOR = 0xe8ecf3;
+const ADD_WIDTH = 72;
+const ADD_HEIGHT = 40;
 /** How the rows slide, and how one comes and goes. */
 export const SLIDE: Transition = { durationMs: 260, easing: easing.EASE_OUT };
 /** How small a row is when it starts to grow in, and when it has shrunk
@@ -65,7 +87,21 @@ export function titleText(removed: number | undefined): string {
     : `Removed row ${removed + 1}`;
 }
 
-export class List {
+const TITLE_FONT: Font = { size: 22, weight: 600 };
+
+const ADD_STYLE: ButtonStyle = {
+  background: hex(0x2f6fed),
+  pressedBackground: hex(0x1f4fb5),
+  text: hex(0xffffff),
+};
+
+/** A row as it starts to grow in, and as it has shrunk away. */
+const SMALL_STYLE: Style = {
+  opacity: 0,
+  transform: { scale: [SMALL, SMALL] },
+};
+
+export class List implements App<Msg> {
   /** The numbers of the rows, from the top. A number is never used
    * again, so it is the row's key. */
   private numbers = Array.from({ length: ROWS }, (_, index) => index);
@@ -101,5 +137,72 @@ export class List {
       default:
         unreachable(message);
     }
+  }
+
+  view(): View<Msg> {
+    const title = element(
+      new Label(titleText(this.gone), {
+        font: TITLE_FONT,
+        color: hex(TEXT_COLOR),
+      }),
+      { sizing: { width: "fill", height: "fit" } },
+    );
+    const add = element<Msg>(
+      new Button("Add", ADD_STYLE, { onTap: { kind: "add" } }),
+      { sizing: Sizing.fixed(ADD_WIDTH, ADD_HEIGHT) },
+    );
+    const header: View<Msg> = element(new Row({ gap: GAP }), {
+      sizing: { width: "fill", height: "fit" },
+      children: [title, add],
+    });
+
+    const buttons = this.numbers.map((index): [number, View<Msg>] => {
+      const style: ButtonStyle = {
+        // The colors go around again for the rows added later.
+        background: rowColor(index % ROWS),
+        pressedBackground: hex(0x2a3140),
+        text: hex(0xffffff),
+      };
+      const button = new Button<Msg>(`Row ${index + 1}`, style, {
+        onTap: { kind: "remove", row: index },
+      });
+      const sizing: Sizing = { width: "fill", height: ROW_HEIGHT };
+      return [index, element<Msg>(button, { sizing })];
+    });
+    // The column owns its rows' frames: it slides them when one comes
+    // or goes, and the rows have keys, so each keeps its widget.
+    const rows: View<Msg> = element(
+      new Column({ gap: GAP, padding: Insets.all(PADDING) }),
+      {
+        sizing: { width: "fill", height: "fit" },
+        animate: SLIDE,
+        itemsEnterFrom: SMALL_STYLE,
+        itemsExitTo: SMALL_STYLE,
+        children: new Keyed(buttons),
+      },
+    );
+    const view: View<Msg> = element(
+      new ScrollView("vertical", { id: this.scroll }),
+      {
+        sizing: Sizing.FILL,
+        style: {
+          backgroundColor: hex(0x1a1f29),
+          cornerRadius: CORNER_RADIUS,
+        },
+        children: rows,
+      },
+    );
+
+    const page: View<Msg> = element(
+      new Column({ gap: 16, horizontal: "center", vertical: "start" }),
+      {
+        sizing: { width: PANEL_WIDTH, height: "fill" },
+        children: [header, view],
+      },
+    );
+    return element(new Stack({ padding: Insets.all(24) }), {
+      style: { backgroundColor: hex(0x0e1116) },
+      children: page,
+    });
   }
 }
