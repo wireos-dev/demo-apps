@@ -7,7 +7,7 @@
 # build and check the whole system with one ViewWire.
 
 # The apps in TypeScript: each a directory with a package.json.
-typescript_apps="cards controls"
+typescript_apps="cards controls list"
 
 # Makes ViewWire's library ready and links every app to it. With
 # --testing, what the apps' tests need of it is built too.
