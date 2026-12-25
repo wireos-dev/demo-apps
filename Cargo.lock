@@ -31,7 +31,7 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cards"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "viewwire-display",
  "viewwire-sdk",
@@ -45,7 +45,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "controls"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "viewwire-display",
  "viewwire-sdk",
@@ -151,7 +151,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "list"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "viewwire-display",
  "viewwire-sdk",
