@@ -14,12 +14,14 @@ the system belong in
   launcher starts the program with a Unix domain socket as its standard
   input; see
   [Processes and sandboxes](https://github.com/wireos-dev/wireos/blob/main/docs/multiprocess-sandbox.md).
-- ViewWire is a git dependency at a revision pinned in the workspace's
-  `Cargo.toml`.
-- The launcher's registry of apps, in the `wireos` repository, names this
-  repository and a revision. After a change here, or to use a newer
-  ViewWire, run `scripts/bump.sh` in `wireos`: it updates both pins,
-  checks, and commits, and names what to push.
+- ViewWire is a git dependency that follows its main branch.
+  `Cargo.lock` records the commit this repository is checked with;
+  `cargo update viewwire-sdk viewwire-display` moves it to the newest.
+- This repository does not decide which ViewWire its apps run with. The
+  `wireos` repository builds the system from the revisions in its
+  `world.lock`: one commit of this repository and one of ViewWire, which
+  every app is compiled with. After pushing a change here, run
+  `scripts/bump.sh` in `wireos`.
 - The files' history before this repository existed was taken from the
   `viewwire` repository, where the apps were part of its demo server.
 
