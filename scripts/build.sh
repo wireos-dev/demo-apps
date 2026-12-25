@@ -3,8 +3,8 @@
 #
 #   scripts/build.sh DIR
 #
-# With VIEWWIRE_DIR set, the apps are built with the ViewWire there; see
-# scripts/viewwire.sh.
+# The apps are built with the ViewWire in VIEWWIRE_DIR; see
+# scripts/typescript.sh.
 set -eu
 
 if [ $# != 1 ]; then
@@ -15,18 +15,12 @@ mkdir -p "$1/bin"
 bin=$(cd "$1/bin" && pwd)
 
 cd "$(dirname "$0")/.."
-. scripts/viewwire.sh
+. scripts/typescript.sh
 
-apps="cards controls list"
-for app in $apps; do
-    cargo build -p "$app"
+# Each app becomes one executable that holds Bun and the app's code, so
+# that nothing but the program needs to be in its sandbox.
+link_viewwire
+for app in $typescript_apps; do
+    (cd "$app" && bun build --compile --minify src/main.ts --outfile "$bin/$app") > /dev/null
 done
-# Cargo's output is not always in ./target: a configuration file above
-# this repository, or CARGO_TARGET_DIR, can put it elsewhere.
-target=$(cargo metadata --format-version 1 --no-deps |
-    sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
-test -n "$target"
-for app in $apps; do
-    cp "$target/debug/$app" "$bin/"
-done
-echo "Built $apps into $bin"
+echo "Built $typescript_apps into $bin"
