@@ -1,9 +1,13 @@
 #!/bin/sh
 # Runs every check: formatting, lints with warnings treated as errors, all
 # tests, and known vulnerabilities in the dependencies.
+#
+# With VIEWWIRE_DIR set, the checks use the ViewWire there; see
+# scripts/viewwire.sh.
 set -eu
 
 cd "$(dirname "$0")/.."
+. scripts/viewwire.sh
 
 echo "==> rustfmt"
 cargo fmt --all --check
