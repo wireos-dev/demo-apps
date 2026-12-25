@@ -34,6 +34,12 @@ the system belong in
   arguments, and add a new app to the list in `build.sh`. With
   `VIEWWIRE_DIR` set they use the ViewWire in that directory
   (`scripts/viewwire.sh`).
+- This repository has no version of its own: all repositories carry the
+  version of the system
+  ([WireOS's design decision 13](https://github.com/wireos-dev/wireos/blob/main/docs/design-decisions.md#13-all-repositories-carry-the-version-of-the-system)).
+  Never change the version or make a tag here by hand:
+  `scripts/release-world.sh VERSION` in `wireos` does both, in every
+  repository at once, by calling `scripts/set-version.sh VERSION` here.
 - The files' history before this repository existed was taken from the
   `viewwire` repository, where the apps were part of its demo server.
 
