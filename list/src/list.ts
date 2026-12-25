@@ -1,0 +1,105 @@
+// A long list of rows in a scroll view, for trying scrolling on the
+// display: a drag, a fling, and the wheel scroll the rows at once,
+// without waiting for the app, and a tap on a row still reaches its
+// button.
+//
+// A tap removes the row, and Add puts a new one at the top, for trying
+// animated layout: the column that holds the rows slides them to their
+// new places, and lets a row grow in and shrink away.
+//
+// It is written as a view of its state, the rows it has. Where the list
+// is scrolled is the scroll view's, so a change to the rows leaves the
+// others where they are.
+
+import {
+  type Color,
+  type Commands,
+  ScrollId,
+  type Transition,
+  easing,
+  rgba,
+  unreachable,
+} from "viewwire";
+
+/** How many rows the list starts with. */
+export const ROWS = 60;
+export const ROW_HEIGHT = 56;
+export const GAP = 8;
+/** How the rows slide, and how one comes and goes. */
+export const SLIDE: Transition = { durationMs: 260, easing: easing.EASE_OUT };
+/** How small a row is when it starts to grow in, and when it has shrunk
+ * away. */
+export const SMALL = 0.85;
+
+/** What the list's buttons send. */
+export type Msg =
+  /** The row with this number was tapped: it goes. */
+  | { readonly kind: "remove"; readonly row: number }
+  /** A new row comes, at the top. */
+  | { readonly kind: "add" };
+
+/** The color of row `index`: around the color wheel, once over the list.
+ * It is computed in single precision, step by step, as in Rust, so that
+ * every row has the color it had there. */
+export function rowColor(index: number): Color {
+  const f = Math.fround;
+  const hue = f(f(index / ROWS) * 6);
+  const x = f(1 - Math.abs(f((hue % 2) - 1)));
+  const sector: readonly (readonly [number, number, number])[] = [
+    [1, x, 0],
+    [x, 1, 0],
+    [0, 1, x],
+    [0, x, 1],
+    [x, 0, 1],
+  ];
+  const [r, g, b] = sector[Math.trunc(hue)] ?? [1, 0, x];
+  // Muted, so that white text stays readable.
+  const mute = (c: number) => f(0.25 + f(f(0.45) * c));
+  return rgba(mute(r), mute(g), mute(b), 1);
+}
+
+/** What the title says: which row went last, or what to do. */
+export function titleText(removed: number | undefined): string {
+  return removed === undefined
+    ? "Tap a row to remove it"
+    : `Removed row ${removed + 1}`;
+}
+
+export class List {
+  /** The numbers of the rows, from the top. A number is never used
+   * again, so it is the row's key. */
+  private numbers = Array.from({ length: ROWS }, (_, index) => index);
+  /** The number of the next row that is added. */
+  private next = ROWS;
+  /** The row removed last. */
+  private gone: number | undefined;
+  /** Names the scroll view, to scroll it back to the top. */
+  private readonly scroll = ScrollId.create();
+
+  /** The numbers of the rows, from the top. */
+  get rows(): readonly number[] {
+    return this.numbers;
+  }
+
+  /** The row removed last. */
+  get removed(): number | undefined {
+    return this.gone;
+  }
+
+  update(message: Msg, commands: Commands<Msg>): void {
+    switch (message.kind) {
+      case "remove":
+        this.numbers = this.numbers.filter((other) => other !== message.row);
+        this.gone = message.row;
+        break;
+      case "add":
+        this.numbers.unshift(this.next);
+        this.next += 1;
+        // The new row is at the top: show it.
+        commands.glideTo(this.scroll, 0, SLIDE);
+        break;
+      default:
+        unreachable(message);
+    }
+  }
+}
