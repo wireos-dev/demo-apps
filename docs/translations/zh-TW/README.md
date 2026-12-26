@@ -18,7 +18,7 @@
 ## 建置與測試
 
 這些 app 以 TypeScript 撰寫，並由 WireOS 來建置和檢查，ViewWire 和 Bun 也由 WireOS
-一併帶來：
+一併提供：
 
 ```sh
 ./scripts/make-world.sh --local    # 在 wireos 裡
