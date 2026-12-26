@@ -1,5 +1,7 @@
 # Demo apps
 
+[繁體中文](docs/translations/zh-TW/README.md) · [简体中文](docs/translations/zh-CN/README.md)
+
 Apps that show what [ViewWire](https://github.com/wireos-dev/viewwire) can
 do. Each runs as a process of its own: the
 [WireOS](https://github.com/wireos-dev/wireos) launcher starts it and
