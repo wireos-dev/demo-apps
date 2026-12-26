@@ -2,11 +2,11 @@
 
 [English](../../../README.md) · [简体中文](../zh-CN/README.md)
 
-> 本文譯自英文版 README（commit `a8cfeab`）。內容以英文版為準，譯文可能落後於英文版。
+> 本文譯自英文版 README。內容以英文版為準，譯文可能落後於英文版。
 
 用來展示 [ViewWire](https://github.com/wireos-dev/viewwire) 能做到什麼的 app。
 每一個都各自以獨立的行程（process）執行：由
-[WireOS](https://github.com/wireos-dev/wireos) 的 launcher（啟動器）啟動它，並把它
+[WireOS](https://github.com/wireos-dev/wireos) 的 launcher service（啟動器服務）啟動它，並把它
 顯示在使用者的顯示端（display）上。
 
 | App | 展示的內容 |
@@ -26,7 +26,7 @@
 ```
 
 App 不是用手動方式執行的：它在自己的標準輸入上講 ViewWire 協定，而這個標準輸入是
-它的宿主（host）以 Unix domain socket 的形式交給它的。想看這些 app，請執行 WireOS，
+launcher service 以 Unix domain socket 的形式交給它的。想看這些 app，請執行 WireOS，
 或是開啟 [demo](https://demo.wireos.dev)。
 
 ## 授權

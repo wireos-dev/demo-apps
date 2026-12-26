@@ -3,8 +3,8 @@
 [繁體中文](docs/translations/zh-TW/README.md) · [简体中文](docs/translations/zh-CN/README.md)
 
 Apps that show what [ViewWire](https://github.com/wireos-dev/viewwire) can
-do. Each runs as a process of its own: the
-[WireOS](https://github.com/wireos-dev/wireos) launcher starts it and
+do. Each runs as a process of its own: the launcher service of
+[WireOS](https://github.com/wireos-dev/wireos) starts it and
 shows it on the user's display.
 
 | App | What it shows |
@@ -24,7 +24,7 @@ WireOS, which brings ViewWire and Bun:
 ```
 
 An app is not run by hand: it speaks the ViewWire protocol on its standard
-input, which its host passes to it as a Unix domain socket. To see the
+input, which the launcher service passes to it as a Unix domain socket. To see the
 apps, run WireOS or open the [demo](https://demo.wireos.dev).
 
 ## License
