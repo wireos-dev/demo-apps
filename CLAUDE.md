@@ -68,3 +68,8 @@ the system belong in
 - `./scripts/check.sh` must pass before committing. The main CI is in the
   `wireos` repository, which builds and tests every app.
 - Keep commits small and self-contained: most 100 to 300 lines.
+- Never commit what a tool generates, such as `node_modules`, nor a
+  file over 512 KiB: a mistaken commit stays in the history for good,
+  since history is never rewritten with a force push. Look at
+  `git status` before committing. `scripts/check-tracked.sh`, which
+  `scripts/check.sh` runs first, refuses such files in git's index.

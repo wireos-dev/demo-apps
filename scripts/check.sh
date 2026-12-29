@@ -7,6 +7,8 @@
 set -eu
 
 cd "$(dirname "$0")/.."
+echo "==> files in the index"
+scripts/check-tracked.sh
 . scripts/typescript.sh
 
 link_viewwire --testing
