@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Commands, Session } from "viewwire";
+import { Commands, SCROLL_REPORT_INTERVAL, Session } from "viewwire";
 import { Bench } from "viewwire/testing";
 import {
   GAP,
@@ -136,7 +136,9 @@ test("the rows slide when one goes and a new one grows in", () => {
   expect(bench.tickInterval()).toBeGreaterThan(0);
   bench.expire();
   expect(bench.display.layerCount).toBeLessThan(layers);
-  expect(bench.tickInterval()).toBeUndefined();
+  // What is left to tick for is the scroll view's telling the app the
+  // list's new length, when a second has passed since it last told.
+  expect(bench.tickInterval()).toBeLessThanOrEqual(SCROLL_REPORT_INTERVAL);
 
   // Add puts a new row at the top, which grows in.
   const [addX, addY, addWidth, addHeight] = bench.rectOf("Add");
@@ -178,4 +180,45 @@ test("adding a row glides back to the top", () => {
   // transition has played.
   expect(middleOf(bench, "Row 61", 1010)).toBeLessThan(y - ROW_HEIGHT);
   expect(middleOf(bench, "Row 61", 1000 + SLIDE.durationMs)).toBeCloseTo(y, 3);
+});
+
+/** The fades drawn over the list, each as `[y, height]`. */
+function fades(bench: Bench): [number, number][] {
+  return bench
+    .draw()
+    .filter((one) => one.kind === "gradient" && (one.opacity ?? 1) > 0)
+    .map((one) => [one.rect?.[1] ?? 0, one.rect?.[3] ?? 0]);
+}
+
+test("the rows fade at each edge beyond which there are more", () => {
+  // The scroll view tells where it is once a second at most, by
+  // performance.now, which the test moves.
+  const realNow = performance.now.bind(performance);
+  let clock = 0;
+  performance.now = () => clock;
+  try {
+    const [app, bench, x, y] = list();
+    bench.tick();
+    bench.now = 1000;
+    // At the top, only the bottom edge fades.
+    expect(app.position?.offset).toBe(0);
+    expect(fades(bench)).toHaveLength(1);
+    const [[bottom = 0] = []] = fades(bench);
+    expect(bottom).toBeGreaterThan(y);
+    // Scrolled down, both do, and a tap under a fade still reaches a
+    // row.
+    clock += SCROLL_REPORT_INTERVAL;
+    bench.wheel(x, y, 0, 3 * (ROW_HEIGHT + GAP));
+    bench.now = 2000;
+    expect(app.position?.offset).toBeGreaterThan(0);
+    expect(fades(bench)).toHaveLength(2);
+    const [[top = 0, height = 0] = []] = fades(bench);
+    pointer(bench, [
+      ["down", x, top + height / 2, 3000],
+      ["up", x, top + height / 2, 3010],
+    ]);
+    expect(title(bench)).toMatch(/^Removed row/);
+  } finally {
+    performance.now = realNow;
+  }
 });

@@ -9,7 +9,8 @@
 //
 // It is written as a view of its state, the rows it has. Where the list
 // is scrolled is the scroll view's, so a change to the rows leaves the
-// others where they are.
+// others where they are; the scroll view tells the app where that is,
+// and the rows fade at each edge beyond which there are more.
 
 import {
   type App,
@@ -24,6 +25,7 @@ import {
   Label,
   Row,
   ScrollId,
+  type ScrollPosition,
   ScrollView,
   Sizing,
   Stack,
@@ -34,6 +36,7 @@ import {
   element,
   hex,
   rgba,
+  scrollFades,
   unreachable,
 } from "viewwire";
 
@@ -45,6 +48,8 @@ export const GAP = 8;
 const PADDING = 16;
 const CORNER_RADIUS = 24;
 const TEXT_COLOR = 0xe8ecf3;
+/** The list's background, which the rows fade into at an edge. */
+const LIST_COLOR = hex(0x1a1f29);
 const ADD_WIDTH = 72;
 const ADD_HEIGHT = 40;
 /** How the rows slide, and how one comes and goes. */
@@ -58,7 +63,9 @@ export type Msg =
   /** The row with this number was tapped: it goes. */
   | { readonly kind: "remove"; readonly row: number }
   /** A new row comes, at the top. */
-  | { readonly kind: "add" };
+  | { readonly kind: "add" }
+  /** The list is scrolled to here. */
+  | { readonly kind: "scrolled"; readonly position: ScrollPosition };
 
 /** The color of row `index`: around the color wheel, once over the list.
  * It is computed in single precision, step by step, as in Rust, so that
@@ -111,6 +118,8 @@ export class List implements App<Msg> {
   private gone: number | undefined;
   /** Names the scroll view, to scroll it back to the top. */
   private readonly scroll = ScrollId.create();
+  /** Where the list is scrolled, once the scroll view has said. */
+  private scrolled: ScrollPosition | undefined;
 
   /** The numbers of the rows, from the top. */
   get rows(): readonly number[] {
@@ -120,6 +129,11 @@ export class List implements App<Msg> {
   /** The row removed last. */
   get removed(): number | undefined {
     return this.gone;
+  }
+
+  /** Where the list is scrolled, once the scroll view has said. */
+  get position(): ScrollPosition | undefined {
+    return this.scrolled;
   }
 
   update(message: Msg, commands: Commands<Msg>): void {
@@ -133,6 +147,9 @@ export class List implements App<Msg> {
         this.next += 1;
         // The new row is at the top: show it.
         commands.glideTo(this.scroll, 0, SLIDE);
+        break;
+      case "scrolled":
+        this.scrolled = message.position;
         break;
       default:
         unreachable(message);
@@ -181,17 +198,23 @@ export class List implements App<Msg> {
         children: new Keyed(buttons),
       },
     );
-    const view: View<Msg> = element(
-      new ScrollView("vertical", { id: this.scroll }),
-      {
-        sizing: Sizing.FILL,
-        style: {
-          backgroundColor: hex(0x1a1f29),
-          cornerRadius: CORNER_RADIUS,
-        },
-        children: rows,
-      },
+    const scroll: View<Msg> = element(
+      new ScrollView<Msg>("vertical", {
+        id: this.scroll,
+        onScroll: (position) => ({ kind: "scrolled", position }),
+      }),
+      { sizing: Sizing.FILL, children: rows },
     );
+    // The fades are clipped to the list's rounded corners.
+    const view = scrollFades(scroll, this.scrolled, {
+      color: LIST_COLOR,
+      sizing: Sizing.FILL,
+      style: {
+        backgroundColor: LIST_COLOR,
+        cornerRadius: CORNER_RADIUS,
+        clipsChildren: true,
+      },
+    });
 
     const page: View<Msg> = element(
       new Column({ gap: 16, horizontal: "center", vertical: "start" }),
