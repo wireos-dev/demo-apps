@@ -2,7 +2,10 @@ import { expect, test } from "bun:test";
 import { Commands, SCROLL_REPORT_INTERVAL, Session } from "viewwire";
 import { Bench } from "viewwire/testing";
 import {
+  DARK,
   GAP,
+  LIGHT,
+  LIGHT_LABEL,
   List,
   type Msg,
   ROWS,
@@ -221,4 +224,70 @@ test("the rows fade at each edge beyond which there are more", () => {
   } finally {
     performance.now = realNow;
   }
+});
+
+/** The color drawn at `[x, y]`'s rectangle of the kind `kind`, the last
+ * one there, in hundredths. */
+function colorAt(bench: Bench, kind: string, x: number, y: number) {
+  const found = bench
+    .draw()
+    .filter(
+      (one) =>
+        one.kind === kind &&
+        (one.opacity ?? 1) > 0 &&
+        one.rect !== undefined &&
+        one.rect[0] <= x &&
+        x <= one.rect[0] + one.rect[2] &&
+        one.rect[1] <= y &&
+        y <= one.rect[1] + one.rect[3],
+    )
+    .at(-1);
+  return found?.color?.slice(0, 3).map((channel) => Math.round(channel * 100));
+}
+
+/** `color` in hundredths. */
+function hundredths(color: number): number[] {
+  return [(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff].map(
+    (channel) => Math.round((channel / 255) * 100),
+  );
+}
+
+test("the switch gives the list a light look, and the fade its background", () => {
+  const [app, bench, x, y] = list();
+  bench.tick();
+  bench.now = 1000;
+  const [bottom, fadeHeight] = fades(bench)[0] ?? [0, 0];
+  const fade = () => colorAt(bench, "gradient", x, bottom + fadeHeight / 2);
+  expect(app.look).toBe(DARK);
+  expect(fade()).toEqual(hundredths(DARK.list));
+  expect(colorAt(bench, "fill", 4, 4)).toEqual(hundredths(DARK.page));
+
+  // The switch is at the end of its row, under the Add button.
+  const [, labelY, , labelHeight] = bench.rectOf(LIGHT_LABEL);
+  const [addX, , addWidth] = bench.rectOf("Add");
+  bench.tap(addX + addWidth - 10, labelY + labelHeight / 2, 2000);
+  expect(app.look).toBe(LIGHT);
+  bench.now = 3000;
+  // The page, the list's background, the fade, and the rows are light.
+  expect(colorAt(bench, "fill", 4, 4)).toEqual(hundredths(LIGHT.page));
+  expect(fade()).toEqual(hundredths(LIGHT.list));
+  const row = colorAt(bench, "fill", x, y) ?? [];
+  const light = rowColor(0, LIGHT);
+  expect(row).toEqual(
+    [light.red, light.green, light.blue].map((c) => Math.round(c * 100)),
+  );
+  expect(Math.min(...row)).toBeGreaterThan(60);
+
+  // And back.
+  bench.tap(addX + addWidth - 10, labelY + labelHeight / 2, 4000);
+  expect(app.look).toBe(DARK);
+});
+
+test("the light look's rows are pale and go around the wheel too", () => {
+  const channels = (index: number) => {
+    const { red, green, blue } = rowColor(index, LIGHT);
+    return [red, green, blue].map((channel) => Math.round(channel * 100));
+  };
+  expect(channels(0)).toEqual([94, 72, 72]);
+  expect(channels(ROWS / 3)).toEqual([72, 94, 72]);
 });
